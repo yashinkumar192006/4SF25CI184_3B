@@ -1,7 +1,7 @@
 # Google Play Store | Exploratory data analysis and feature engineering
 
 **USN 4SF25CI184 · Section 3B**  
-[Python analysis](analysis.py) · [Original CSV](googleplaystore.csv) · [Processed CSV](googleplaystore_processed.csv) · [Detailed results](analysis_report.txt)
+[Notebook with code and outputs](../Milestone_2.ipynb) · [Original CSV](googleplaystore.csv) · [Processed CSV](googleplaystore_processed.csv) · [Detailed results](analysis_report.txt)
 
 **Does a high star rating signal a large audience?** In this historical sample, the number of reviews tracks install levels closely, while average stars have almost no rank correlation with installs. A five-star score also needs context. Of 271 titles with perfect scores, 215 had fewer than ten reviews.
 
@@ -15,20 +15,13 @@ The [instructor-listed Google Play CSV](https://raw.githubusercontent.com/krishn
 | --- | ---: | ---: | ---: |
 | Original CSV | 10,841 | 13 | 7.27 MiB |
 | Cleaned, one row per title | 9,659 | 13 | 4.29 MiB |
-| After feature engineering | 9,659 | 26 | 5.25 MiB |
+| After feature engineering | 9,659 | 26 | 5.44 MiB |
 
-Memory includes the index and object contents, measured with `memory_usage(deep=True)`. Python versions can affect these estimates. The [report](analysis_report.txt) includes column names, data types, sample rows, missing values, summary statistics, group sizes, outlier checks and feature tests.
+Memory includes the index and object contents, measured with `memory_usage(deep=True)`. Python versions can affect these estimates. The [notebook](../Milestone_2.ipynb) shows column names, data types, sample rows, missing values, summary statistics, outlier checks and feature tests. The [text report](analysis_report.txt) collects the main tables.
 
 ### Run the project
 
-Use Python 3.12 and open a terminal in this `google-play` folder. The commands below work in an environment where `python` points to Python 3.12. A virtual environment is recommended.
-
-```bash
-python -m pip install -r requirements.txt
-python analysis.py
-```
-
-The script reads the local CSV, checks its SHA-256 fingerprint, and regenerates the processed CSV, text report and five figures. It works offline after dependencies are installed. Success ends with `All checks passed`. Running it again overwrites only generated outputs. The original file stays unchanged. For a quick read, the figures and tables below are already available without running Python.
+Open the [Milestone 2 notebook](../Milestone_2.ipynb) one folder above this dataset. Follow the [setup instructions](../README.md#run-the-notebook) and use **Run All**. The notebook contains every calculation. It reads the original CSV and saves the processed CSV, text report and five figures in this folder.
 
 ### What the original fields mean
 
@@ -57,11 +50,11 @@ The script reads the local CSV, checks its SHA-256 fingerprint, and regenerates 
 
 **Missing data.** The raw file has 1,474 missing ratings, eight missing current versions, three missing Android versions, one missing type and one missing content classification. The missing classification belongs to the shifted row. After cleaning, 1,463 ratings, eight current versions and two Android versions remain unknown. Another 1,229 titles explicitly vary in size by device. Their numeric sizes stay blank and a flag retains the reason. Rating statistics use the 8,196 observed scores. Other analyses retain unrated apps to avoid dropping many small titles.
 
-**Outliers.** The script flags values below Q1 − 1.5 × IQR or above Q3 + 1.5 × IQR, where IQR = Q3 − Q1. Among paid titles, Q1 is USD 1.49 and Q3 is USD 4.99. The upper fence of USD 10.24 flags 73 prices. Mixing in free apps would make both quartiles zero. The review rule flags 1,657 counts above 73,563.75. These values are possible, so the analysis retains them, uses medians and logarithmic axes, and checks sensitivity to extreme prices. Eleven titles have more reviews than the displayed install minimum, which alone does not prove a data error.
+**Outliers.** The notebook flags values below Q1 − 1.5 × IQR or above Q3 + 1.5 × IQR, where IQR = Q3 − Q1. Among paid titles, Q1 is USD 1.49 and Q3 is USD 4.99. The upper fence of USD 10.24 flags 73 prices. Mixing in free apps would make both quartiles zero. The review rule flags 1,657 counts above 73,563.75. These values are possible, so the analysis retains them, uses medians and logarithmic axes, and checks sensitivity to extreme prices. Eleven titles have more reviews than the displayed install minimum, which alone does not prove a data error.
 
 ## 3. Findings from the analysis
 
-The univariate analysis covers ratings, reviews, category counts and prices. Bivariate comparisons use install thresholds and Spearman rank correlation, which compares ordering and accommodates tied install values. Multivariate comparisons split reach by category and payment type, then by recency and payment type. All counts in the figures can be checked in [the analysis report](analysis_report.txt).
+The univariate analysis covers ratings, reviews, category counts and prices. Bivariate comparisons use install thresholds and Spearman rank correlation, which compares ordering and accommodates tied install values. Multivariate comparisons split reach by category and payment type, then by recency and payment type. The [notebook](../Milestone_2.ipynb) shows the calculations and the [analysis report](analysis_report.txt) summarizes the main tables.
 
 ### Category size and reach
 
@@ -89,11 +82,11 @@ The univariate analysis covers ratings, reviews, category counts and prices. Biv
 
 ### Pricing and the one-million threshold
 
-![Free and paid shares at one million installs within categories and a histogram of paid prices](04_pricing.png)
+![Free and paid shares at one million installs within categories and a histogram of prices below USD 20](04_pricing.png)
 
 10. **Free titles cross the threshold more often.** The share reaching 1M+ is 37.9% (3,376 of 8,905) for free titles and 2.9% (22 of 754) for paid ones. The median published thresholds are 100,000 and 1,000 respectively.
 11. **The gap persists within categories.** Free titles have a higher 1M+ share in all 13 categories with at least 15 titles of each type. For Game, the shares are 61.5% and 11.0%. The minimum group size limits unstable comparisons, though some paid groups are still small.
-12. **A few unusually expensive listings shift the average.** The paid median is USD 2.99 and the mean is USD 14.06. Excluding the 20 titles priced at USD 100 or more in a sensitivity check brings the mean down to USD 4.73. The full processed dataset retains those titles.
+12. **A few unusually expensive listings shift the average.** The paid median is USD 2.99 and the mean is USD 14.06. Excluding the 20 titles priced at USD 100 or more in a sensitivity check brings the mean down to USD 4.73. The full processed dataset retains those titles. The histogram focuses on prices below USD 20 for readability.
 
 ### Size and update recency
 
@@ -108,23 +101,23 @@ The cleaned columns keep the original information in standardized units. The fol
 
 | Feature | Type | Logic and use | Missing |
 | --- | --- | --- | ---: |
-| `update_year` | int16 | Calendar year of the latest update for grouping maintenance periods. | 0 |
-| `days_since_update` | int32 | Days from the update to 2018-08-08. Enables a reproducible 90-day comparison. | 0 |
+| `update_year` | int32 | Calendar year of the latest update for grouping maintenance periods. | 0 |
+| `days_since_update` | int64 | Days from the update to 2018-08-08. Enables a reproducible 90-day comparison. | 0 |
 | `log_reviews` | float64 | Natural log of 1 + reviews. Reduces the influence of very large counts and retains zeros. | 0 |
 | `install_band` | category | Group floors at 1K, 10K, 100K, 1M and 10M. Each boundary starts the next band. Useful for comparing rating coverage. | 0 |
 | `price_band` | category | Separate free titles, then group paid titles at USD 2, 5, 10 and 100 to inspect pricing segments. | 0 |
 | `rating_missing` | bool | True when stars are unavailable. Measures how coverage differs across groups. | 0 |
 | `device_dependent_size` | bool | True for a size that varies by device. Identifies which titles are excluded from size summaries. | 0 |
-| `min_android_major` | Int8 | First major version in an Android requirement or range. Supports broad compatibility comparisons. Device-specific or absent requirements stay blank. | 994 |
-| `primary_genre` | string | First genre tag. Groups related listings while preserving the full tag string. | 0 |
-| `genre_tag_count` | int8 | Count semicolon-separated tags to distinguish single-tag from multi-tag titles. | 0 |
+| `min_android_major` | Int64 | First major version in an Android requirement or range. Supports broad compatibility comparisons. Device-specific or absent requirements stay blank. | 994 |
+| `primary_genre` | object | First genre tag. Groups related listings while preserving the full tag string. | 0 |
+| `genre_tag_count` | int64 | Count semicolon-separated tags to distinguish single-tag from multi-tag titles. | 0 |
 | `reviews_per_1k_floor` | float64 | 1,000 × reviews ÷ install floor. A rough review-density proxy. A zero denominator stays blank. | 15 |
 | `category_review_pct` | float64 | Average tied review rank divided by category size, multiplied by 100. Measures review standing among peers. | 0 |
 | `size_vs_category_mb` | float64 | Size minus the category median of known sizes. A positive number means larger than the category norm. | 1,229 |
 
 **Example.** A 20 MB title would be 15.8 MB above the Tools median and 17 MB below the Game median. The difference from peers makes that comparison explicit. The review-density proxy can exceed 1,000 because the denominator is a minimum. It cannot be interpreted as the percentage of users leaving reviews.
 
-**Validation.** The script checks distinct titles, allowed categories, ranges, feature types, null locations, band boundaries, date arithmetic, log inversion, genre parsing, group ranks, median differences and safe division. It reloads the exported CSV using the expected schema and checks every value against the original in-memory result.
+**Validation.** The notebook displays data types, distinct values and missing counts for each new feature. It checks ranges, price labels, missing-value flags and the positions of undefined ratios and sizes. After export, it reads the CSV again and checks the dimensions, column names, unique titles and missing counts.
 
 **Leakage precautions.** This is a descriptive analysis. For a model predicting installs at launch, exclude the install floor, its band, the review-density ratio and all post-launch observations such as reviews, review ranks, ratings and later updates. A launch-time model would need historical launch records. For prediction at any other time, use only information available by that cutoff. Split the data before fitting group statistics or imputers, calculate training-row aggregates out of fold and use training-only reference values for held-out rows. Exclude the target and every transformation of it.
 

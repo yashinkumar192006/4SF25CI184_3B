@@ -1,43 +1,87 @@
-# Milestone 2 | Google Play Store
+# Milestone 2 · Google Play Store
 
 **Exploratory Data Analysis and Feature Engineering**  
 USN **4SF25CI184** · Section **3B**
 
-[Open the complete analysis](google-play/README.md) · [View the Python script](google-play/analysis.py) · [Browse all project files](google-play/)
+## [Open the Jupyter notebook with code and outputs for Tasks 1–5](Milestone_2.ipynb)
+
+Read the saved results directly on GitHub, or open the notebook in Jupyter to run it one cell at a time. All code is in the notebook. The `google-play` folder holds the data, charts and supporting files.
+
+[Original CSV](google-play/googleplaystore.csv) · [Processed CSV](google-play/googleplaystore_processed.csv) · [14 findings and feature definitions](google-play/README.md) · [Statistical report](google-play/analysis_report.txt)
 
 ## What does a five-star rating tell us about an app’s reach?
 
-Of the 271 titles with a perfect score, **215 had fewer than ten reviews**. This project uses a historical [Google Play Store dataset](https://github.com/krishnaik06/playstore-Dataset) to investigate how ratings, review counts, price and update recency relate to published install levels.
+Of 271 titles with a perfect score, **215 had fewer than ten reviews**. In this historical [Google Play Store dataset](https://github.com/krishnaik06/playstore-Dataset), the rank correlation between reviews and install levels is 0.968. The correlation between stars and install levels is only 0.027. A useful comparison should show the review count beside the star rating.
 
-![Scatter plot and heatmap comparing reviews, ratings and install thresholds](google-play/03_relationships.png)
+![Review counts and install thresholds with the correlation heatmap](google-play/03_relationships.png)
 
-Review counts and install levels have a strong rank correlation (Spearman ρ = 0.968). Average stars have a much weaker relationship with installs (ρ = 0.027). The store reports install thresholds, so a listing marked 10,000+ may have more than 10,000 installs.
+## Find the code by task
 
-## Project deliverables
+The cell numbers below match the saved execution order in [Milestone_2.ipynb](Milestone_2.ipynb). Each task builds on the preceding cells.
 
-| File | Contents |
-| --- | --- |
-| [Original dataset](google-play/googleplaystore.csv) | 10,841 listings and 13 original columns |
-| [Analysis script](google-play/analysis.py) | Data inspection, cleaning, statistics, visualization, feature engineering and validation |
-| [Processed dataset](google-play/googleplaystore_processed.csv) | 9,659 distinct titles and 26 columns, including 13 engineered features |
-| [Project README](google-play/README.md) | 14 findings, 10 plots, feature definitions, assumptions and limitations |
-| [Statistical report](google-play/analysis_report.txt) | Missing values, outlier checks, category summaries, correlations and validation results |
+| Task | Code cells | What the output shows |
+| --- | ---: | --- |
+| 1 · Dataset selection and understanding | 1–2 | Five sample records, 10,841 rows, 13 columns, column names, data types and memory usage |
+| 2 · Data quality and cleaning | 3–12 | Missing values, exact duplicates, incorrect entries, data conversions, title selection, IQR outliers and the cleaned table |
+| 3 · Exploratory data analysis | 13–26 | Statistics, 10 plots and 14 observations about ratings, installs, prices, sizes and updates |
+| 4 · Feature engineering | 27–33 | Calculations and checks for 13 new features, including ranges, data types and missing counts |
+| 5 · Final analysis and documentation | 34–36 | Final shape of 9,659 rows and 26 columns, CSV export, reload checks, results and limitations |
 
-## Method and findings
+### Examples from the notebook
 
-1. **Clean the data.** Remove 483 exact copies and one misaligned record. Resolve 698 additional repeated listings by keeping the latest update for each title, using review count to break ties.
-2. **Check for bias.** Ratings are missing for 64.4% of titles below 1,000 installs and 4.0% of those at or above that threshold. The analysis preserves unrated titles for comparisons that do not require a score.
-3. **Compare similar apps.** Free apps reached one million installs more frequently in all 13 categories with at least 15 free and 15 paid titles. This comparison cannot establish whether pricing caused the difference.
-4. **Build useful features.** Update age, install bands, review percentiles and differences from category median size make it easier to compare apps with their peers. The script checks feature ranges, types and missing values, then reloads the exported CSV to verify the saved results.
+These short extracts help locate the main steps. Run the full notebook in order to define all variables.
 
-## Reproduce the results
+**Task 1** reads the CSV and displays the first five records.
 
-From the repository root, run the following commands with Python 3.12.
-
-```bash
-cd "milestone 2/google-play"
-python -m pip install -r requirements.txt
-python analysis.py
+```python
+raw = pd.read_csv(folder / "googleplaystore.csv")
+raw.head()
 ```
 
-The script uses the included CSV and regenerates the processed dataset, statistical report and five two-panel figures. The latest recorded update is 8 August 2018, so the results describe a historical snapshot.
+**Task 2** removes exact copies and shows rows whose rating is outside the 1–5 scale.
+
+```python
+df = raw.drop_duplicates().copy()
+invalid = (df["Rating"] < 1) | (df["Rating"] > 5)
+df[invalid]
+```
+
+**Task 3** compares the median install levels of free and paid titles.
+
+```python
+print(df.groupby("type")["installs_floor"].median())
+```
+
+**Task 4** creates two features from the update date.
+
+```python
+final = df.copy()
+final["update_year"] = df["last_updated"].dt.year
+final["days_since_update"] = (reference_date - df["last_updated"]).dt.days
+```
+
+**Task 5** exports the processed table and checks the number of rows and columns.
+
+```python
+output = folder / "googleplaystore_processed.csv"
+final.to_csv(output, index=False)
+saved = pd.read_csv(output)
+assert saved.shape == final.shape
+```
+
+## Run the notebook
+
+1. Download or clone the repository. Keep `Milestone_2.ipynb` and the `google-play` folder together.
+2. With Python 3.12 installed, open a terminal in the `milestone 2` folder and run the commands below.
+3. In Jupyter, select **Restart Kernel and Run All Cells**. The last code cell prints **Report saved. All checks passed.**
+
+```bash
+python -m pip install -r google-play/requirements.txt
+python -m notebook Milestone_2.ipynb
+```
+
+The notebook reads the original CSV and recreates five two-panel PNG figures, the text report and the processed CSV. Running it again replaces only these generated files. The original CSV remains unchanged.
+
+## Conclusion
+
+The minimum install threshold and the number of reviews describe audience size more directly than average stars do. The new features support comparisons within categories and show how missing ratings affect smaller apps. The latest recorded update is from 8 August 2018. The data describe a historical snapshot and cannot establish whether changes in pricing or update frequency caused more installs.

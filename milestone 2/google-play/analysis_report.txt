@@ -1,444 +1,139 @@
-
-01  Original file
------------------
-10,841 rows x 13 columns | 7,619,474 bytes (7.27 MiB)
-
-
-Source fields and nulls
------------------------
-                  dtype  non_null  missing  missing_pct  distinct
-App              object     10841        0         0.00      9660
-Category         object     10841        0         0.00        34
-Rating          float64      9367     1474        13.60        40
-Reviews          object     10841        0         0.00      6002
-Size             object     10841        0         0.00       462
-Installs         object     10841        0         0.00        22
-Type             object     10840        1         0.01         3
-Price            object     10841        0         0.00        93
-Content Rating   object     10840        1         0.01         6
-Genres           object     10841        0         0.00       120
-Last Updated     object     10841        0         0.00      1378
-Current Ver      object     10833        8         0.07      2832
-Android Ver      object     10838        3         0.03        33
-
-
-First five rows
----------------
-                                                  App        Category  Rating Reviews  Size     Installs  Type Price Content Rating                     Genres      Last Updated         Current Ver   Android Ver
-0      Photo Editor & Candy Camera & Grid & ScrapBook  ART_AND_DESIGN     4.1     159   19M      10,000+  Free     0       Everyone               Art & Design   January 7, 2018               1.0.0  4.0.3 and up
-1                                 Coloring book moana  ART_AND_DESIGN     3.9     967   14M     500,000+  Free     0       Everyone  Art & Design;Pretend Play  January 15, 2018               2.0.0  4.0.3 and up
-2  U Launcher Lite – FREE Live Cool Themes, Hide Apps  ART_AND_DESIGN     4.7   87510  8.7M   5,000,000+  Free     0       Everyone               Art & Design    August 1, 2018               1.2.4  4.0.3 and up
-3                               Sketch - Draw & Paint  ART_AND_DESIGN     4.5  215644   25M  50,000,000+  Free     0           Teen               Art & Design      June 8, 2018  Varies with device    4.2 and up
-4               Pixel Draw - Number Art Coloring Book  ART_AND_DESIGN     4.3     967  2.8M     100,000+  Free     0       Everyone    Art & Design;Creativity     June 20, 2018                 1.1    4.4 and up
-
-
-Original type labels, including missing values
-----------------------------------------------
-Type
-Free    10039
-Paid      800
-NaN         1
-0           1
-
-
-02  Failed checks before exclusion (one row can fail multiple checks)
----------------------------------------------------------------------
-category         1
-rating           1
-reviews          1
-install_label    1
-price            1
-type             1
-
-
-Excluded source records, zero-based index
------------------------------------------
-                                           App Category  Rating Reviews    Size Installs Type     Price Content Rating             Genres Last Updated Current Ver Android Ver
-10472  Life Made WI-Fi Touchscreen Photo Frame      1.9    19.0    3.0M  1,000+     Free    0  Everyone            NaN  February 11, 2018       1.0.19  4.0 and up         NaN
-
-
-Extra whitespace by text column
--------------------------------
-app               1
-category          0
-reviews           0
-size_mb           0
-installs_floor    0
-type              0
-price_usd         0
-content_rating    0
-genres            0
-last_updated      0
-current_ver       0
-android_ver       0
-
-
-Missing type before price-based repair
---------------------------------------
-                            app  price_usd
-9148  Command & Conquer: Rivals        0.0
-
-
-Titles with multiple distinct values by field
----------------------------------------------
-category           85
-rating             17
-reviews           517
-size_mb            13
-installs_floor     15
-type                2
-price_usd           2
-content_rating      0
-genres              8
-last_updated       42
-current_ver        24
-android_ver        14
-
-
-Row accounting
---------------
-Exact copies removed = 483
-Structurally invalid = 1
-Repeated titles = 523
-Additional rows for repeated titles removed = 698
-
-
-Effect of title selection
--------------------------
-                                         rows  median_reviews  share_at_least_1M  mean_observed_rating
-After exact deduplication and repair  10357.0          1680.0           0.391426              4.187877
-One per title                          9659.0           969.0           0.351796              4.173292
-
-
-Cleaned data
-------------
-9,659 rows x 13 columns | 4,503,602 bytes (4.29 MiB)
-
-
-Cleaned fields and nulls
-------------------------
-                         dtype  non_null  missing  missing_pct  distinct
-app                     object      9659        0         0.00      9659
-category                object      9659        0         0.00        33
-rating                 float64      8196     1463        15.15        39
-reviews                  int64      9659        0         0.00      5333
-size_mb                float64      8430     1229        12.72       459
-installs_floor           int64      9659        0         0.00        20
-type                    object      9659        0         0.00         2
-price_usd              float64      9659        0         0.00        92
-content_rating          object      9659        0         0.00         6
-genres                  object      9659        0         0.00       118
-last_updated    datetime64[ns]      9659        0         0.00      1377
-current_ver             object      9651        8         0.08      2818
-android_ver             object      9657        2         0.02        33
-
-
-Reviews above displayed install floor (a floor can understate installs)
------------------------------------------------------------------------
-                                    app  reviews  installs_floor
-1803                KBA-EZ Health Guide        4               1
-3493  RMEduS - 음성인식을 활용한 R 프로그래밍 실습 시스템        4               1
-3599      Alarmy (Sleep If U Can) - Pro    10249           10000
-4696            AX Watch for WatchMaker        2               1
-4799                           Ra Ga Ba        2               1
-5378                         Sam.BN Pro       11              10
-5556                   Brick Breaker BR        7               5
-6248               Trovami se ci riesci       11              10
-7424                            DN Blog       20              10
-7918                          DZ Puzzle       14              10
-9517                            Mu.F.O.        2               1
-
-
-03  Numerical summary
----------------------
-                 count          mean           std     min     25%       50%        75%           max
-rating          8196.0  4.173300e+00  5.363000e-01  1.0000     4.0       4.3        4.5  5.000000e+00
-reviews         9659.0  2.167654e+05  1.831432e+06  0.0000    25.0     969.0    29440.5  7.815831e+07
-installs_floor  9659.0  7.797747e+06  5.376977e+07  0.0000  1000.0  100000.0  1000000.0  1.000000e+09
-size_mb         8430.0  2.040070e+01  2.182880e+01  0.0085     4.6      12.0       28.0  1.000000e+02
-price_usd       9659.0  1.097200e+00  1.685160e+01  0.0000     0.0       0.0        0.0  4.000000e+02
-
-
-Categorical summary
--------------------
-               count unique                                             top  freq
-app             9659   9659  Photo Editor & Candy Camera & Grid & ScrapBook     1
-category        9659     33                                          FAMILY  1874
-type            9659      2                                            Free  8905
-content_rating  9659      6                                        Everyone  7903
-genres          9659    118                                           Tools   828
-current_ver     9651   2818                              Varies with device  1056
-android_ver     9657     33                                      4.1 and up  2205
-
-
-Content rating distribution
----------------------------
-content_rating
-Everyone           7903
-Teen               1036
-Mature 17+          393
-Everyone 10+        322
-Adults only 18+       3
-Unrated               2
-
-
-Year of most recent update
---------------------------
-last_updated
-2010       1
-2011      15
-2012      26
-2013     108
-2014     203
-2015     447
-2016     779
-2017    1793
-2018    6287
-
-
-Spearman rank correlations
---------------------------
-                rating  reviews  installs_floor  size_mb  price_usd
-rating          1.0000   0.1195          0.0272   0.0504     0.0705
-reviews         0.1195   1.0000          0.9677   0.3301    -0.1503
-installs_floor  0.0272   0.9677          1.0000   0.3106    -0.2316
-size_mb         0.0504   0.3301          0.3106   1.0000    -0.0487
-price_usd       0.0705  -0.1503         -0.2316  -0.0487     1.0000
-
-
-Number of complete pairs behind each coefficient
-------------------------------------------------
-                rating  reviews  installs_floor  size_mb  price_usd
-rating            8196     8196            8196     7025       8196
-reviews           8196     9659            9659     8430       9659
-installs_floor    8196     9659            9659     8430       9659
-size_mb           7025     8430            8430     8430       8430
-price_usd         8196     9659            9659     8430       9659
-
-
-Tukey fences, flagged values retained
--------------------------------------
-        variable     n       Q1          Q3         low        high  below  above
-0     Paid price   754     1.49        4.99       -3.76       10.24      0     73
-1        Reviews  9659    25.00    29440.50   -44098.25    73563.75      0   1657
-2        Size MB  8430     4.60       28.00      -30.50       63.10      0    516
-3         Rating  8196     4.00        4.50        3.25        5.25    491      0
-4  Install floor  9659  1000.00  1000000.00 -1497500.00  2498500.00      0   1980
-
-
-Paid price sensitivity
-----------------------
-count    754.000000
-mean      14.055902
-std       58.821000
-min        0.990000
-25%        1.490000
-50%        2.990000
-75%        4.990000
-max      400.000000
-USD 100 or more = 20
-Mean below USD 100 = 4.7252
-
-
-Five highest listed prices
---------------------------
-                           app  price_usd  installs_floor
-3316  I'm Rich - Trump Edition     400.00           10000
-3171    most expensive app (H)     399.99             100
-3312                💎 I'm rich     399.99           10000
-4259                 I am rich     399.99          100000
-4261            I am Rich Plus     399.99           10000
-
-
-Review concentration and star ratings
--------------------------------------
-Top 97 titles' share of reviews = 54.830%
-At least 4 stars = 6287 of 8196
-Below 10 reviews among perfect scores = 215 of 271
-
-
-04  Validated engineered columns
---------------------------------
-                          dtype  non_null  missing  missing_pct  distinct
-update_year               int16      9659        0         0.00         9
-days_since_update         int32      9659        0         0.00      1377
-log_reviews             float64      9659        0         0.00      5333
-install_band           category      9659        0         0.00         6
-price_band             category      9659        0         0.00         6
-rating_missing             bool      9659        0         0.00         2
-device_dependent_size      bool      9659        0         0.00         2
-min_android_major          Int8      8665      994        10.29         8
-primary_genre            string      9659        0         0.00        48
-genre_tag_count            int8      9659        0         0.00         2
-reviews_per_1k_floor    float64      9644       15         0.16      5626
-category_review_pct     float64      9659        0         0.00      6814
-size_vs_category_mb     float64      8430     1229        12.72      1343
-
-
-Feature value ranges
---------------------
-                        count unique      top  freq         mean         std       min        25%        50%        75%        max
-update_year            9659.0    NaN      NaN   NaN  2017.346413    1.137152    2010.0     2017.0     2018.0     2018.0     2018.0
-days_since_update      9659.0    NaN      NaN   NaN     280.9091  406.606044       0.0       22.0       95.0      366.0     3001.0
-log_reviews            9659.0    NaN      NaN   NaN     6.835094    4.177657       0.0   3.258097   6.877296  10.290161  18.174247
-install_band             9659      6  1M–<10M  2024          NaN         NaN       NaN        NaN        NaN        NaN        NaN
-price_band               9659      6     Free  8905          NaN         NaN       NaN        NaN        NaN        NaN        NaN
-rating_missing           9659      2    False  8196          NaN         NaN       NaN        NaN        NaN        NaN        NaN
-device_dependent_size    9659      2    False  8430          NaN         NaN       NaN        NaN        NaN        NaN        NaN
-min_android_major      8665.0   <NA>     <NA>  <NA>     3.713676    0.916066       1.0        4.0        4.0        4.0        8.0
-primary_genre            9659     48    Tools   829          NaN         NaN       NaN        NaN        NaN        NaN        NaN
-genre_tag_count        9659.0    NaN      NaN   NaN     1.040584    0.197334       1.0        1.0        1.0        1.0        2.0
-reviews_per_1k_floor   9644.0    NaN      NaN   NaN    38.113178   100.05792       0.0     7.3799       17.0  38.161997     4000.0
-category_review_pct    9659.0    NaN      NaN   NaN    50.170825   28.857789  0.687104  25.053362  50.144928   75.16878      100.0
-size_vs_category_mb    8430.0    NaN      NaN   NaN     5.858206   19.786958   -36.884       -6.0        0.0       13.0       95.9
-
-
-05  Categories ordered by number of titles
-------------------------------------------
-                     titles  rated  rating_mean  reviews_median  installs_median  size_n  size_median_mb  million_count  million_share
-category                                                                                                                              
-FAMILY                 1874   1649      4.18344           737.0          50000.0    1755           19.00            565        0.30149
-GAME                    946    899      4.24461         26818.5        1000000.0     862           37.00            540        0.57082
-TOOLS                   829    720      4.04056           479.0          50000.0     732            4.20            275        0.33172
-BUSINESS                419    262      4.09656            15.0           1000.0     375            8.60             68        0.16229
-MEDICAL                 395    290      4.16690            26.0           1000.0     368           15.00             18        0.04557
-PERSONALIZATION         376    298      4.33221           242.5          10000.0     351            7.10            110        0.29255
-PRODUCTIVITY            374    301      4.18339          1161.0         100000.0     291            6.90            147        0.39305
-LIFESTYLE               369    301      4.09336           209.0          10000.0     334            9.60             84        0.22764
-FINANCE                 345    302      4.11556           413.0          10000.0     299           12.00             93        0.26957
-SPORTS                  325    260      4.21615          1660.0         100000.0     285           20.00            118        0.36308
-COMMUNICATION           316    257      4.12140          1735.5         100000.0     243            5.70            141        0.44620
-HEALTH_AND_FITNESS      288    244      4.24303          2882.5         100000.0     232           11.00            112        0.38889
-PHOTOGRAPHY             281    263      4.15665         26252.0        1000000.0     222            9.65            173        0.61566
-NEWS_AND_MAGAZINES      254    204      4.12157           521.0          50000.0     201            9.00             84        0.33071
-SOCIAL                  239    203      4.24729          3782.0         100000.0     189            7.90            100        0.41841
-BOOKS_AND_REFERENCE     222    169      4.34497           151.0          10000.0     194            7.35             53        0.23874
-TRAVEL_AND_LOCAL        219    187      4.06952          1090.0         100000.0     173           18.00             93        0.42466
-SHOPPING                202    180      4.23056         11076.5        1000000.0     168           12.00            106        0.52475
-DATING                  170    133      3.98045           307.0          10000.0     158           11.00             33        0.19412
-VIDEO_PLAYERS           164    149      4.04497          4645.5        1000000.0     128            8.00             85        0.51829
-MAPS_AND_NAVIGATION     131    118      4.03644          1240.0         100000.0     107            9.80             54        0.41221
-FOOD_AND_DRINK          112     94      4.17128          3537.5         300000.0      88           17.00             49        0.43750
-EDUCATION               107    106      4.35472         12733.0        1000000.0      80           14.00             62        0.57944
-ENTERTAINMENT            87     87      4.12989         34923.0        1000000.0      56           18.50             73        0.83908
-AUTO_AND_VEHICLES        85     73      4.19041           348.0         100000.0      75           16.00             18        0.21176
-LIBRARIES_AND_DEMO       84     64      4.17812           130.5          10000.0      81            3.10             13        0.15476
-WEATHER                  79     72      4.24306         11297.0        1000000.0      56            9.20             42        0.53165
-HOUSE_AND_HOME           73     61      4.14098          3280.0         500000.0      61            9.70             30        0.41096
-EVENTS                   64     45      4.43556            47.0           1000.0      57            9.70              6        0.09375
-ART_AND_DESIGN           61     59      4.35932           486.0         100000.0      59            8.70             12        0.19672
-PARENTING                60     50      4.30000           528.5         100000.0      54           11.00             15        0.25000
-COMICS                   56     54      4.18148          1576.5         100000.0      49           10.00             16        0.28571
-BEAUTY                   53     42      4.27857           187.0          50000.0      47            9.20             10        0.18868
-
-
-Comparison by type
-------------------
-      titles  rated  rating_mean  reviews_median  installs_median  size_n  size_median_mb  million_count  million_share
-type                                                                                                                   
-Free    8905   7594      4.16625          1379.0         100000.0    7747            12.0           3376        0.37911
-Paid     754    602      4.26213            88.5           1000.0     683             9.4             22        0.02918
-
-
-Comparison by price_band
-------------------------
-            titles  rated  rating_mean  reviews_median  installs_median  size_n  size_median_mb  million_count  million_share
-price_band                                                                                                                   
-Free          8905   7594      4.16625          1379.0         100000.0    7747           12.00           3376        0.37911
-Under $2       280    206      4.29612            29.5           1000.0     267            8.10             11        0.03929
-$2–<5          316    283      4.26431           261.0           5000.0     270           11.00              7        0.02215
-$5–<10          83     56      4.24464            40.0           1000.0      73           10.00              4        0.04819
-$10–<100        55     42      4.24524            47.0           1000.0      53           14.00              0        0.00000
-$100+           20     15      3.86667           154.5           3000.0      20            4.25              0        0.00000
-
-
-Comparison by recent
---------------------
-        titles  rated  rating_mean  reviews_median  installs_median  size_n  size_median_mb  million_count  million_share
-recent                                                                                                                   
-False     4893   3942      4.09384           171.0          10000.0    4563             8.4           1019        0.20826
-True      4766   4254      4.24692          8604.0         500000.0    3867            17.0           2379        0.49916
-
-
-Comparison by genre_tag_count
------------------------------
-                 titles  rated  rating_mean  reviews_median  installs_median  size_n  size_median_mb  million_count  million_share
-genre_tag_count                                                                                                                   
-1                  9267   7818      4.16796           835.0         100000.0    8082            11.0           3183        0.34348
-2                   392    378      4.28360          9639.0        1000000.0     348            35.0            215        0.54847
-
-
-Comparison by device_dependent_size
------------------------------------
-                       titles  rated  rating_mean  reviews_median  installs_median  size_n  size_median_mb  million_count  million_share
-device_dependent_size                                                                                                                   
-False                    8430   7025      4.16065           477.5          50000.0    8430            12.0           2490        0.29537
-True                     1229   1171      4.24910         51981.0        5000000.0       0             NaN            908        0.73881
-
-
-Rating availability by install band
------------------------------------
-              titles  rated  rating_mean  reviews_median  installs_median  size_n  size_median_mb  million_count  million_share  missing  missing_share
-install_band                                                                                                                                           
-<1K             1790    638      4.34530             2.0            100.0    1743             8.3              0            0.0     1152        0.64358
-1K–<10K         1355   1121      4.04862            27.0           1000.0    1305             7.6              0            0.0      234        0.17269
-10K–<100K       1500   1444      4.03830           218.0          10000.0    1426             9.0              0            0.0       56        0.03733
-100K–<1M        1616   1597      4.13250          2469.0         100000.0    1466            13.0              0            0.0       19        0.01176
-1M–<10M         2024   2022      4.21978         30572.5        1000000.0    1626            19.0           2024            1.0        2        0.00099
-10M+            1374   1374      4.31601        365871.0       10000000.0     864            27.0           1374            1.0        0        0.00000
-
-
-Rating missingness below and above 1,000
-----------------------------------------
-                size   sum      mean
-installs_floor                      
-False           1790  1152  0.643575
-True            7869   311  0.039522
-
-
-Perfect scores by review count among rated titles
--------------------------------------------------
-five_stars        False  True 
-under_10_reviews              
-False              7553     56
-True                372    215
-
-
-Categories with at least 15 of each type, counts and shares at 1M+
-------------------------------------------------------------------
-                       size           sum          mean         
-type                   Free   Paid   Free Paid     Free     Paid
-category                                                        
-BOOKS_AND_REFERENCE   194.0   28.0   53.0  0.0  0.27320  0.00000
-COMMUNICATION         289.0   27.0  140.0  1.0  0.48443  0.03704
-FAMILY               1690.0  184.0  559.0  6.0  0.33077  0.03261
-FINANCE               328.0   17.0   93.0  0.0  0.28354  0.00000
-GAME                  864.0   82.0  531.0  9.0  0.61458  0.10976
-HEALTH_AND_FITNESS    273.0   15.0  112.0  0.0  0.41026  0.00000
-LIFESTYLE             350.0   19.0   83.0  1.0  0.23714  0.05263
-MEDICAL               313.0   82.0   18.0  0.0  0.05751  0.00000
-PERSONALIZATION       295.0   81.0  108.0  2.0  0.36610  0.02469
-PHOTOGRAPHY           262.0   19.0  172.0  1.0  0.65649  0.05263
-PRODUCTIVITY          346.0   28.0  147.0  0.0  0.42486  0.00000
-SPORTS                301.0   24.0  117.0  1.0  0.38870  0.04167
-TOOLS                 751.0   78.0  274.0  1.0  0.36485  0.01282
-
-
-Recency and monetization together
----------------------------------
-             titles  rated  rating_mean  reviews_median  installs_median  size_n  size_median_mb  million_count  million_share
-type recent                                                                                                                   
-Free False     4370   3537      4.08241           206.5          10000.0    4081            8.40           1012        0.23158
-     True      4535   4057      4.23934         10366.0        1000000.0    3666           17.00           2364        0.52128
-Paid False      523    405      4.19358            52.0           1000.0     482            8.75              7        0.01338
-     True       231    197      4.40305           275.0           5000.0     201           12.00             15        0.06494
-
-
-06  Final dataset
------------------
-9,659 rows x 26 columns | 5,507,596 bytes (5.25 MiB)
-
-
-Validation
-----------
-All feature checks passed. Saved CSV matches the in-memory table.
+Google Play Store | Milestone 2
+Original, cleaned and final dimensions: (10841, 13) (9659, 13) (9659, 26)
+
+Original missing values
+                 Count  Percent
+App                 0     0.00
+Category            0     0.00
+Rating           1474    13.60
+Reviews             0     0.00
+Size                0     0.00
+Installs            0     0.00
+Type                1     0.01
+Price               0     0.00
+Content Rating      1     0.01
+Genres              0     0.00
+Last Updated        0     0.00
+Current Ver         8     0.07
+Android Ver         3     0.03
+
+Missing values after cleaning
+ app                  0
+category             0
+rating            1463
+reviews              0
+size_mb           1229
+installs_floor       0
+type                 0
+price_usd            0
+content_rating       0
+genres               0
+last_updated         0
+current_ver          8
+android_ver          2
+dtype: int64
+
+Numerical summary
+             rating       reviews  installs_floor      size_mb    price_usd
+count  8196.000000  9.659000e+03    9.659000e+03  8430.000000  9659.000000
+mean      4.173292  2.167654e+05    7.797747e+06    20.400721     1.097231
+std       0.536252  1.831432e+06    5.376977e+07    21.828796    16.851618
+min       1.000000  0.000000e+00    0.000000e+00     0.008500     0.000000
+25%       4.000000  2.500000e+01    1.000000e+03     4.600000     0.000000
+50%       4.300000  9.690000e+02    1.000000e+05    12.000000     0.000000
+75%       4.500000  2.944050e+04    1.000000e+06    28.000000     0.000000
+max       5.000000  7.815831e+07    1.000000e+09   100.000000   400.000000
+
+Categories and reach
+                      Titles  At least 1M  Share (%)
+category                                           
+FAMILY                 1874          565      30.15
+GAME                    946          540      57.08
+TOOLS                   829          275      33.17
+BUSINESS                419           68      16.23
+MEDICAL                 395           18       4.56
+PERSONALIZATION         376          110      29.26
+PRODUCTIVITY            374          147      39.30
+LIFESTYLE               369           84      22.76
+FINANCE                 345           93      26.96
+SPORTS                  325          118      36.31
+COMMUNICATION           316          141      44.62
+HEALTH_AND_FITNESS      288          112      38.89
+PHOTOGRAPHY             281          173      61.57
+NEWS_AND_MAGAZINES      254           84      33.07
+SOCIAL                  239          100      41.84
+BOOKS_AND_REFERENCE     222           53      23.87
+TRAVEL_AND_LOCAL        219           93      42.47
+SHOPPING                202          106      52.48
+DATING                  170           33      19.41
+VIDEO_PLAYERS           164           85      51.83
+MAPS_AND_NAVIGATION     131           54      41.22
+FOOD_AND_DRINK          112           49      43.75
+EDUCATION               107           62      57.94
+ENTERTAINMENT            87           73      83.91
+AUTO_AND_VEHICLES        85           18      21.18
+LIBRARIES_AND_DEMO       84           13      15.48
+WEATHER                  79           42      53.16
+HOUSE_AND_HOME           73           30      41.10
+EVENTS                   64            6       9.38
+ART_AND_DESIGN           61           12      19.67
+PARENTING                60           15      25.00
+COMICS                   56           16      28.57
+BEAUTY                   53           10      18.87
+
+Missing rating percentage by install range
+ installs_floor
+<1K          64.36
+1K–<10K      17.27
+10K–<100K     3.73
+100K–<1M      1.18
+1M–<10M       0.10
+10M+          0.00
+Name: rating, dtype: float64
+
+Spearman correlations
+                 rating  reviews  installs_floor  size_mb  price_usd
+rating           1.000    0.120           0.027    0.050      0.071
+reviews          0.120    1.000           0.968    0.330     -0.150
+installs_floor   0.027    0.968           1.000    0.311     -0.232
+size_mb          0.050    0.330           0.311    1.000     -0.049
+price_usd        0.071   -0.150          -0.232   -0.049      1.000
+
+1M+ percentage by category and type
+ type                  Free   Paid
+category                         
+MEDICAL               5.75   0.00
+LIFESTYLE            23.71   5.26
+BOOKS_AND_REFERENCE  27.32   0.00
+FINANCE              28.35   0.00
+FAMILY               33.08   3.26
+TOOLS                36.48   1.28
+PERSONALIZATION      36.61   2.47
+SPORTS               38.87   4.17
+HEALTH_AND_FITNESS   41.03   0.00
+PRODUCTIVITY         42.49   0.00
+COMMUNICATION        48.44   3.70
+GAME                 61.46  10.98
+PHOTOGRAPHY          65.65   5.26
+
+1M+ percentage by update recency
+       Over 90 days  0 to 90 days
+type                            
+Free         23.16         52.13
+Paid          1.34          6.49
+
+Engineered features
+                       Data type  Unique values  Missing
+update_year               int32              9        0
+days_since_update         int64           1377        0
+log_reviews             float64           5333        0
+install_band           category              6        0
+price_band             category              6        0
+rating_missing             bool              2        0
+device_dependent_size      bool              2        0
+min_android_major         Int64              8      994
+primary_genre            object             48        0
+genre_tag_count           int64              2        0
+reviews_per_1k_floor    float64           5626       15
+category_review_pct     float64           6814        0
+size_vs_category_mb     float64           1343     1229
